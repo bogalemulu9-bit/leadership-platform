@@ -9,7 +9,7 @@
   "scripts": {
     "setup": "npm install && npm run db:migrate && npm run db:seed",
     "build": "npm run build -w backend",
-    "start": "node backend/dist/server.js",
+    "start": "node backend/dist/migrate.js && node backend/dist/server.js",
     "dev": "npm run dev -w backend",
     "dev:backend": "npm run dev -w backend",
     "dev:frontend": "npm run web -w frontend",

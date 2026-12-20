@@ -1,1 +1,1 @@
-web: node backend/dist/server.js
+web: node backend/dist/migrate.js && node backend/dist/server.js
