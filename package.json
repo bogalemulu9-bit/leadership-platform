@@ -1,0 +1,25 @@
+{
+  "name": "bank-leadership-platform",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "setup": "npm install && npm run db:migrate && npm run db:seed",
+    "dev": "npm run dev -w backend",
+    "dev:backend": "npm run dev -w backend",
+    "dev:frontend": "npm run web -w frontend",
+    "db:migrate": "npm run migrate -w backend",
+    "db:seed": "npm run seed -w backend",
+    "db:demo": "npm run seed:demo -w backend",
+    "test": "npm test -w backend",
+    "check": "npm run typecheck -w backend && npm run typecheck -w frontend && npm run check:i18n -w frontend",
+    "format": "prettier --write \"backend/src/**/*.ts\" \"backend/tests/**/*.ts\" \"frontend/src/**/*.{ts,tsx}\" \"shared/src/**/*.ts\"",
+    "build": "npm run build -w backend && npm run build:web -w frontend"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}

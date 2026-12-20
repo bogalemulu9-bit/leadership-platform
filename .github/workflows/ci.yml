@@ -1,0 +1,50 @@
+name: CI
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: blp_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - name: Install root deps
+        run: npm ci
+      - name: Install backend deps
+        run: npm ci
+        working-directory: backend
+      - name: Type-check
+        run: npm run check
+      - name: Lint
+        run: npm run lint
+        working-directory: backend
+        continue-on-error: true
+      - name: Audit
+        run: npm audit --audit-level=high
+        working-directory: backend
+        continue-on-error: true
+      - name: Test
+        run: npm test
+        working-directory: backend
+        env:
+          DATABASE_URL: postgres://postgres:test@localhost:5432/blp_test
+          JWT_ACCESS_SECRET: ci-test-jwt-secret-must-be-at-least-32-characters
+          SECRETS_KEY: ci-test-secrets-key-must-be-at-least-32-chars-xx
+          NODE_ENV: test

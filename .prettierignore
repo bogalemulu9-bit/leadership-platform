@@ -1,0 +1,6 @@
+node_modules
+**/dist
+**/.expo
+*.md
+**/am.json
+package-lock.json
