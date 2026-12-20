@@ -1,5 +1,5 @@
 # Builds the API and the web version of the app into one small image.
-FROM node:22-bookworm-slim AS build
+FROM node:25-bookworm-slim AS build
 WORKDIR /src
 COPY package.json package-lock.json ./
 COPY shared/package.json shared/
@@ -11,7 +11,7 @@ RUN npm run build -w backend
 ENV EXPO_OFFLINE=1 EXPO_NO_TELEMETRY=1 CI=1
 RUN cd frontend && npx expo export --platform web
 
-FROM node:22-bookworm-slim
+FROM node:25-bookworm-slim
 WORKDIR /app
 ENV NODE_ENV=production PORT=4000 WEB_DIR=/app/web STORAGE_DIR=/app/storage
 # argon2 (native) and pdfkit (reads its own data files) are installed here instead of bundled.
