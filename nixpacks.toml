@@ -2,7 +2,7 @@
 cmds = ["npm ci --no-audit --no-fund"]
 
 [phases.build]
-cmds = ["npm run build -w backend"]
+cmds = ["npm run build -w backend", "node backend/dist/migrate.js"]
 
 [start]
 cmd = "node backend/dist/server.js"
