@@ -1,7 +1,7 @@
 import { toEthiopian } from '@blp/shared';
 import { dateLocale, getCalendar, tx, useLang } from '../../i18n/index';
 import React, { useState } from 'react';
-import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../models/api';
 import type { Appointment, DueReport, Task } from '../../models/types';
@@ -24,6 +24,9 @@ export function CalendarScreen({ navigation }: any) {
   useLang();
   const t = useTheme();
   const { me } = useAuth();
+  const { width } = useWindowDimensions();
+  // On narrow screens day pills need smaller text so all 7 fit
+  const dayFontScale = width < 360 ? 0.82 : 1;
   const [selected, setSelected] = useState(todayISO());
   const weekStart = startOfWeekISO(selected);
   const days = Array.from({ length: 7 }, (_, i) => addDaysISO(weekStart, i));
@@ -67,7 +70,7 @@ export function CalendarScreen({ navigation }: any) {
         </Txt>
         <IconButton name="chevron-forward" label="Next week" onPress={() => setSelected(addDaysISO(selected, 7))} />
       </View>
-      <View style={{ flexDirection: 'row', gap: 4 }}>
+      <View style={{ flexDirection: 'row', gap: width < 360 ? 2 : 4 }}>
         {days.map((d) => {
           const on = d === selected;
           const count = byDay.get(d)?.length ?? 0;
@@ -82,22 +85,24 @@ export function CalendarScreen({ navigation }: any) {
               style={{
                 flex: 1,
                 alignItems: 'center',
-                paddingVertical: 8,
+                paddingVertical: 6,
+                paddingHorizontal: 2,
                 borderRadius: t.r.md,
                 backgroundColor: on ? t.c.primary : t.c.surface,
                 borderWidth: d === today && !on ? 1.5 : StyleSheet.hairlineWidth,
                 borderColor: d === today ? t.c.link : t.c.border,
                 gap: 2,
+                minWidth: 0,
               }}
             >
-              <Txt v="small" color={on ? t.c.onPrimary : t.c.muted}>
+              <Txt v="small" color={on ? t.c.onPrimary : t.c.muted} style={{ fontSize: Math.round(t.f.xs * dayFontScale) }}>
                 {dt.toLocaleDateString(dateLocale(), { weekday: 'short' }).slice(0, 2)}
               </Txt>
-              <Txt v="h3" color={on ? t.c.onPrimary : t.c.text}>
+              <Txt v="h3" color={on ? t.c.onPrimary : t.c.text} style={{ fontSize: Math.round(t.f.md * dayFontScale) }}>
                 {getCalendar() === 'ethiopian' ? toEthiopian(d).day : dt.getDate()}
               </Txt>
               {getCalendar() !== 'gregorian' ? (
-                <Txt color={on ? t.c.onPrimary : t.c.muted} style={{ fontSize: 10, lineHeight: 12 }}>
+                <Txt color={on ? t.c.onPrimary : t.c.muted} style={{ fontSize: Math.round(10 * dayFontScale), lineHeight: 12 }}>
                   {getCalendar() === 'ethiopian' ? dt.getDate() : toEthiopian(d).day}
                 </Txt>
               ) : null}

@@ -11,6 +11,7 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
   type KeyboardTypeOptions,
   type StyleProp,
   type TextStyle,
@@ -20,6 +21,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/theme';
 import { tChildren, translate, useLang } from '../i18n/index';
+import { BP } from '../theme/responsive';
 
 // Lazy-load createPortal only on web — avoids bundling react-dom on native.
 const _portalCreate: ((children: React.ReactNode, container: Element) => React.ReactPortal) | null =
@@ -89,30 +91,42 @@ export function Screen({
   refreshControl?: React.ReactElement<any>;
 }) {
   const t = useTheme();
-  const inner = { padding: padded ? 16 : 0, gap: 16 };
+  const { width } = useWindowDimensions();
+  const isTablet = width >= BP.md;
+  const hPad = padded ? (isTablet ? 24 : 16) : 0;
+  const inner: ViewStyle = { paddingHorizontal: hPad, paddingTop: hPad, gap: 16 };
+  // On wide screens centre content in a max-width column
+  const contentWrapper: ViewStyle =
+    width >= BP.lg
+      ? { flex: 1, alignSelf: 'center', width: '100%', maxWidth: 860 }
+      : isTablet
+        ? { flex: 1, alignSelf: 'center', width: '100%', maxWidth: 680 }
+        : { flex: 1 };
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={{ flex: 1, backgroundColor: t.c.bg }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {ScreenTop ? <ScreenTop /> : null}
-        {scroll ? (
-          <ScrollView
-            style={{ flex: 1 }}
-            contentContainerStyle={[inner, { paddingBottom: 32 }]}
-            keyboardShouldPersistTaps="handled"
-            refreshControl={refreshControl}
-          >
-            {children}
-          </ScrollView>
-        ) : (
-          <View style={[{ flex: 1 }, inner]}>{children}</View>
-        )}
-        {footer ? (
-          <View
-            style={{ padding: 16, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.c.border, backgroundColor: t.c.surface, gap: 10 }}
-          >
-            {footer}
-          </View>
-        ) : null}
+        <View style={contentWrapper}>
+          {scroll ? (
+            <ScrollView
+              style={{ flex: 1 }}
+              contentContainerStyle={[inner, { paddingBottom: 40 }]}
+              keyboardShouldPersistTaps="handled"
+              refreshControl={refreshControl}
+            >
+              {children}
+            </ScrollView>
+          ) : (
+            <View style={[{ flex: 1 }, inner]}>{children}</View>
+          )}
+          {footer ? (
+            <View
+              style={{ paddingHorizontal: hPad, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.c.border, backgroundColor: t.c.surface, gap: 10 }}
+            >
+              {footer}
+            </View>
+          ) : null}
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -763,10 +777,10 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
           <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.4)' }]} onPress={onClose} accessibilityLabel="Close" />
           <SafeAreaView
             edges={['bottom']}
-            style={{ width: '100%', maxWidth: 520, backgroundColor: t.c.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingTop: 8 }}
+            style={{ width: '100%', maxWidth: 520, maxHeight: '90%', backgroundColor: t.c.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingTop: 8 }}
           >
             {sheetHeader}
-            {children}
+            <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
           </SafeAreaView>
         </View>
       </Modal>

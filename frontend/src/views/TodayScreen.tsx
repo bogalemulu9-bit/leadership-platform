@@ -4,6 +4,7 @@ import { VisitorsTodayCard } from './visitors/VisitorScreens';
 import { CheckInCard } from './people/PeopleScreens';
 import React, { useState } from 'react';
 import { Pressable, RefreshControl, View } from 'react-native';
+import { useResponsive } from '../theme/responsive';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../models/api';
 import type { Appointment, DueReport } from '../models/types';
@@ -69,6 +70,7 @@ export function TodayScreen({ navigation }: any) {
   const t = useTheme();
   const { me } = useAuth();
   const [quick, setQuick] = useState(false);
+  const { cols } = useResponsive();
   const ai = useAi();
   const q = useQuery({ queryKey: ['today'], queryFn: () => api<{ data: Today }>('/today').then((r) => r.data) });
   const has = (m: string, p: string) => !!me?.modules.includes(m as any) && !!me.permissions.includes(p as any);
@@ -145,7 +147,7 @@ export function TodayScreen({ navigation }: any) {
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
           {tiles.map((tile) => (
-            <Card key={tile.label} onPress={tile.go} style={{ flexBasis: '47%', flexGrow: 1, gap: 6 }}>
+            <Card key={tile.label} onPress={tile.go} style={{ flexBasis: cols(2, 3, 4), flexGrow: 1, gap: 6 }}>
               <Icon name={tile.icon} color={tile.alert ? t.c.danger : t.c.link} />
               <Txt v="title" color={tile.alert ? t.c.danger : t.c.text}>
                 {tile.value ?? '–'}

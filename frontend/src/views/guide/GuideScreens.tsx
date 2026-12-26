@@ -1,6 +1,6 @@
 import { MODULE_LABELS, type ModuleKey } from '@blp/shared';
 import React, { useMemo, useState } from 'react';
-import { Image, RefreshControl, View } from 'react-native';
+import { Image, RefreshControl, View, useWindowDimensions } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../models/api';
 import { useAuth } from '../../controllers/AuthContext';
@@ -25,14 +25,19 @@ export function useModuleName() {
 }
 
 /** A phone-shaped screenshot. */
-export function Shot({ uri, height = 460, title }: { uri: string; height?: number; title?: string }) {
+export function Shot({ uri, title }: { uri: string; height?: number; title?: string }) {
   const t = useTheme();
+  const { width } = useWindowDimensions();
+  // Fit inside the available screen width with phone aspect ratio (9:19.5).
+  // Clamp: at most 300px wide, at least 180px wide.
+  const imgW = Math.min(Math.max(width * 0.72, 180), 300);
+  const imgH = Math.round(imgW * (844 / 390));
   return (
     <View style={{ alignItems: 'center' }}>
       <View style={{ borderRadius: 18, borderWidth: 6, borderColor: '#1f2937', overflow: 'hidden', backgroundColor: t.c.bg }}>
         <Image
           source={{ uri }}
-          style={{ width: (height * 390) / 844, height }}
+          style={{ width: imgW, height: imgH }}
           resizeMode="cover"
           accessibilityLabel={title ? tx('Screenshot of {0}', title) : translate('Screenshot')}
         />

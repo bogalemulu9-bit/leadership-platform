@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Platform, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
 import { BANK_ROLE_KEYS, MAX_LEVELS, ORG_TEMPLATES, ORG_TYPE_LABELS, ORG_TYPES, type OrgType } from '@blp/shared';
 import { api } from '../../models/api';
-import { Banner, Button, Card, EmptyState, Field, Loading, Row, Screen, Section, Select, Sheet, SwitchRow, Txt, useToast } from '../../components/index';
+import { useTheme } from '../../theme/theme';
+import { Banner, Button, Card, EmptyState, Field, Icon, Loading, Row, Screen, Section, Select, Sheet, SwitchRow, Txt, useToast } from '../../components/index';
 
 // Super Admin: shape each organisation (bank, government office, company…) its own way:
 // what it is, the names of its structure levels, its positions, and its people.
@@ -34,17 +35,26 @@ const confirm = (title: string, text: string, ok: string) =>
     ]);
   });
 
+const ORG_TYPE_ICONS: Record<OrgType, string> = {
+  bank: 'business-outline',
+  government: 'globe-outline',
+  company: 'briefcase-outline',
+  other: 'grid-outline',
+};
+
 /** Choose what kind of organisation this is, and start its names from that template. */
 export function TemplateSheet({ visible, onClose, org, onSaved }: { visible: boolean; onClose: () => void; org: OrgFull; onSaved: () => void }) {
+  const t = useTheme();
   const toast = useToast();
   const [type, setType] = useState<OrgType>(org.orgType);
   const [modules, setModules] = useState(false);
   const [busy, setBusy] = useState(false);
-  const t = ORG_TEMPLATES[type];
+  const tmpl = ORG_TEMPLATES[type];
+
   const save = async () => {
     const ok = await confirm(
       'Use this template?',
-      'Level and position names go back to the template’s names. People, units and data stay as they are.',
+      'Level and position names go back to the template\'s names. People, units and data stay as they are.',
       'Use template',
     );
     if (!ok) return;
@@ -60,18 +70,74 @@ export function TemplateSheet({ visible, onClose, org, onSaved }: { visible: boo
       setBusy(false);
     }
   };
+
   return (
     <Sheet visible={visible} onClose={onClose} title="Type of organisation">
-      <View style={{ padding: 16, gap: 12 }}>
-        <Select label="Type" value={type} onChange={(v) => setType(v as OrgType)} options={ORG_TYPES.map((k) => ({ value: k, label: ORG_TYPE_LABELS[k] }))} />
-        <Card style={{ gap: 4 }}>
-          <Txt v="label">Levels</Txt>
-          <Txt>{t.levels.join(' › ')}</Txt>
-          <Txt v="label" style={{ marginTop: 8 }}>
-            Positions
-          </Txt>
-          <Txt>{BANK_ROLE_KEYS.map((k) => t.roles[k]).join(', ')}</Txt>
-        </Card>
+      <View style={{ padding: 16, gap: 16 }}>
+        {/* Type picker cards */}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {ORG_TYPES.map((k) => {
+            const selected = k === type;
+            return (
+              <Pressable
+                key={k}
+                onPress={() => setType(k)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: selected }}
+                style={{
+                  flexBasis: '48%',
+                  flexGrow: 1,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 10,
+                  padding: 12,
+                  borderRadius: 12,
+                  borderWidth: selected ? 2 : 1,
+                  borderColor: selected ? t.c.link : t.c.border,
+                  backgroundColor: selected ? t.c.primarySoft : t.c.surface,
+                }}
+              >
+                <View style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 10,
+                  backgroundColor: selected ? t.c.link : t.c.surfaceAlt,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                  <Icon name={ORG_TYPE_ICONS[k] as any} size={18} color={selected ? '#ffffff' : t.c.muted} />
+                </View>
+                <Txt v="label" style={{ color: selected ? t.c.link : t.c.text, flex: 1 }} numberOfLines={2}>
+                  {ORG_TYPE_LABELS[k]}
+                </Txt>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {/* Template preview */}
+        <View style={{ borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: t.c.border, overflow: 'hidden' }}>
+          <View style={{ padding: 12, backgroundColor: t.c.surfaceAlt, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.c.border }}>
+            <Txt v="label">Structure levels for this template</Txt>
+          </View>
+          <View style={{ padding: 12, gap: 10 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+              {tmpl.levels.map((lv, i) => (
+                <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <View style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20, backgroundColor: t.c.primarySoft, borderWidth: 1, borderColor: t.c.border }}>
+                    <Txt v="small" style={{ color: t.c.link, fontWeight: '600' }}>{lv}</Txt>
+                  </View>
+                  {i < tmpl.levels.length - 1 && <Icon name="chevron-forward" size={14} color={t.c.muted} />}
+                </View>
+              ))}
+            </View>
+            <View style={{ borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.c.border, paddingTop: 10, gap: 4 }}>
+              <Txt v="small" style={{ fontWeight: '600', color: t.c.muted }}>Positions</Txt>
+              <Txt v="small">{BANK_ROLE_KEYS.map((k) => tmpl.roles[k]).join(', ')}</Txt>
+            </View>
+          </View>
+        </View>
+
         <SwitchRow
           title="Also set the modules for this type"
           subtitle="For example, a government office starts without the loan watchlist"
@@ -87,6 +153,7 @@ export function TemplateSheet({ visible, onClose, org, onSaved }: { visible: boo
 
 /** Names of the structure levels, from the top (up to six). */
 export function LevelsSheet({ visible, onClose, org, onSaved }: { visible: boolean; onClose: () => void; org: OrgFull; onSaved: () => void }) {
+  const t = useTheme();
   const toast = useToast();
   const [levels, setLevels] = useState<string[]>(org.levelLabels.map((l) => l.label));
   const [err, setErr] = useState<string | null>(null);
@@ -104,18 +171,74 @@ export function LevelsSheet({ visible, onClose, org, onSaved }: { visible: boole
       setErr(e.message);
     }
   };
+  const canSave = levels.every((l) => l.trim().length >= 2);
+
   return (
     <Sheet visible={visible} onClose={onClose} title="Structure levels">
-      <View style={{ padding: 16, gap: 12 }}>
-        <Txt v="muted">From the top. For example: Regional Bureau, Zone, Woreda Office.</Txt>
+      <View style={{ padding: 16, gap: 16 }}>
+        <Txt v="muted">Name each level from the top of your organisation. Example: Region ' Area ' Branch.</Txt>
         <Banner text={err} />
-        {levels.map((l, i) => (
-          <Field key={i} label={`Level ${i + 1}`} value={l} onChangeText={(v) => setLevels(levels.map((x, j) => (j === i ? v : x)))} autoCapitalize="words" />
-        ))}
+
+        {/* Visual hierarchy editor */}
+        <View style={{ gap: 0 }}>
+          {levels.map((l, i) => (
+            <View key={i} style={{ flexDirection: 'row', alignItems: 'stretch', gap: 0 }}>
+              {/* Left spine */}
+              <View style={{ width: 36, alignItems: 'center' }}>
+                <View style={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: 16,
+                  backgroundColor: t.c.primarySoft,
+                  borderWidth: 2,
+                  borderColor: t.c.link,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginTop: 10,
+                }}>
+                  <Txt v="small" style={{ color: t.c.link, fontWeight: '700' }}>{i + 1}</Txt>
+                </View>
+                {/* Connector line */}
+                {i < levels.length - 1 && (
+                  <View style={{ width: 2, flex: 1, backgroundColor: t.c.border, minHeight: 12 }} />
+                )}
+              </View>
+              {/* Input */}
+              <View style={{ flex: 1, paddingBottom: i < levels.length - 1 ? 4 : 0 }}>
+                <Field
+                  label={`Level ${i + 1}`}
+                  value={l}
+                  onChangeText={(v) => setLevels(levels.map((x, j) => (j === i ? v : x)))}
+                  autoCapitalize="words"
+                  placeholder={i === 0 ? 'e.g. Region' : i === 1 ? 'e.g. Area' : 'e.g. Branch'}
+                />
+              </View>
+            </View>
+          ))}
+        </View>
+
+        {/* Live breadcrumb preview */}
+        {canSave && (
+          <View style={{ padding: 12, borderRadius: 10, backgroundColor: t.c.surfaceAlt, borderWidth: StyleSheet.hairlineWidth, borderColor: t.c.border }}>
+            <Txt v="small" style={{ fontWeight: '600', color: t.c.muted, marginBottom: 8 }}>Preview</Txt>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, alignItems: 'center' }}>
+              {levels.map((lv, i) => (
+                <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, backgroundColor: t.c.primarySoft, borderWidth: 1, borderColor: t.c.border }}>
+                    <Txt v="small" style={{ color: t.c.link, fontWeight: '600' }}>{lv.trim() || `Level ${i + 1}`}</Txt>
+                  </View>
+                  {i < levels.length - 1 && <Icon name="chevron-forward" size={14} color={t.c.muted} />}
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
+
+        {/* Add / Remove */}
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <View style={{ flex: 1 }}>
             <Button
-              title="Add a level"
+              title="Add level"
               variant="secondary"
               small
               icon="add"
@@ -124,10 +247,18 @@ export function LevelsSheet({ visible, onClose, org, onSaved }: { visible: boole
             />
           </View>
           <View style={{ flex: 1 }}>
-            <Button title="Remove last" variant="ghost" small disabled={levels.length <= 1} onPress={() => setLevels(levels.slice(0, -1))} />
+            <Button
+              title="Remove last"
+              variant="ghost"
+              small
+              icon="remove"
+              disabled={levels.length <= 1}
+              onPress={() => setLevels(levels.slice(0, -1))}
+            />
           </View>
         </View>
-        <Button title="Save" onPress={save} disabled={levels.some((l) => l.trim().length < 2)} />
+
+        <Button title="Save levels" onPress={save} disabled={!canSave} />
       </View>
     </Sheet>
   );
@@ -166,7 +297,7 @@ export function PositionsScreen({ route }: any) {
     <Screen footer={<Button title="Save names" onPress={() => saveStandard.mutate()} loading={saveStandard.isPending} />}>
       <Banner text={err} />
       <Txt v="muted">
-        Each standard position has its own access (what people can see and do). Rename them to the organisation’s words, and switch off the ones it does not
+        Each standard position has its own access (what people can see and do). Rename them to the organisation's words, and switch off the ones it does not
         use.
       </Txt>
       <Section title="Standard positions">
@@ -187,7 +318,7 @@ export function PositionsScreen({ route }: any) {
         </View>
       </Section>
 
-      <Section title="The organisation’s own positions">
+      <Section title="The organisation's own positions">
         {o.positions.length ? (
           o.positions.map((p, i) => (
             <Row
@@ -202,7 +333,7 @@ export function PositionsScreen({ route }: any) {
           ))
         ) : (
           <View style={{ padding: 16 }}>
-            <Txt v="muted">For example “Deputy Zone Head” or “Customer Operation Manager”, with the access of a standard position.</Txt>
+            <Txt v="muted">For example "Deputy Zone Head" or "Customer Operation Manager", with the access of a standard position.</Txt>
           </View>
         )}
       </Section>
@@ -222,7 +353,7 @@ const ACCESS_HINT: Record<string, string> = {
   branch_supervisor: 'Supervisor in a unit: tasks, findings, customers',
   branch_officer: 'Officer: own tasks, notes, appointments, letters',
   assistant: 'Assistant: drafts letters and emails for a leader, handles their visitors',
-  reception: 'Reception: registers visitors at the gate, sees today’s visitor appointments',
+  reception: "Reception: registers visitors at the gate, sees today's visitor appointments",
 };
 
 function PositionSheet({
@@ -323,7 +454,7 @@ export function OrgUsersScreen({ route }: any) {
     <Screen>
       <Field label="Search" value={search} onChangeText={setSearch} placeholder="Name or email" autoCapitalize="none" />
       {q.data && !q.data.items.length ? (
-        <EmptyState icon="people-outline" title="Nobody yet" body="The organisation’s admin adds people, or imports them from Excel." />
+        <EmptyState icon="people-outline" title="Nobody yet" body="The organisation's admin adds people, or imports them from Excel." />
       ) : null}
       <Section title={q.data ? `${q.data.total} people` : 'People'}>
         {(q.data?.items ?? []).map((u, i, arr) => (

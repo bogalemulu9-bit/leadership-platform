@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { useTheme } from '../theme/theme';
 import { Icon, type IconName } from './index';
 
@@ -18,6 +18,11 @@ export function PinPad({
   disabled?: boolean;
 }) {
   const t = useTheme();
+  const { width } = useWindowDimensions();
+  // Grid is 3 columns with two gaps. Clamp between 280 (small phone) and 360 (tablet).
+  const padW = Math.min(Math.max(width * 0.82, 280), 360);
+  const btnW = Math.floor((padW - 24) / 3); // 2×gap(12) between 3 cols
+  const btnH = Math.round(btnW * 0.84);
   const press = (d: string) => {
     if (disabled || value.length >= 6) return;
     const next = value + d;
@@ -42,7 +47,7 @@ export function PinPad({
           />
         ))}
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', width: 300, justifyContent: 'space-between', rowGap: 14 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', width: padW, justifyContent: 'space-between', rowGap: 14 }}>
         {keys.map((k) => {
           if (k === 'x') {
             return extraKey ? (
@@ -50,12 +55,12 @@ export function PinPad({
                 key={k}
                 onPress={extraKey.onPress}
                 accessibilityLabel={extraKey.label}
-                style={{ width: 84, height: 72, alignItems: 'center', justifyContent: 'center' }}
+                style={{ width: btnW, height: btnH, alignItems: 'center', justifyContent: 'center' }}
               >
                 <Icon name={extraKey.icon} size={30} color={t.c.link} />
               </Pressable>
             ) : (
-              <View key={k} style={{ width: 84, height: 72 }} />
+              <View key={k} style={{ width: btnW, height: btnH }} />
             );
           }
           if (k === '<') {
@@ -64,7 +69,7 @@ export function PinPad({
                 key={k}
                 onPress={() => onChange(value.slice(0, -1))}
                 accessibilityLabel="Delete"
-                style={{ width: 84, height: 72, alignItems: 'center', justifyContent: 'center' }}
+                style={{ width: btnW, height: btnH, alignItems: 'center', justifyContent: 'center' }}
               >
                 <Icon name="backspace-outline" size={28} color={t.c.text} />
               </Pressable>
@@ -76,9 +81,9 @@ export function PinPad({
               onPress={() => press(k)}
               accessibilityLabel={k}
               style={({ pressed }) => ({
-                width: 84,
-                height: 72,
-                borderRadius: 36,
+                width: btnW,
+                height: btnH,
+                borderRadius: Math.round(btnH / 2),
                 alignItems: 'center',
                 justifyContent: 'center',
                 backgroundColor: pressed ? t.c.primarySoft : t.c.surface,
@@ -86,7 +91,7 @@ export function PinPad({
                 borderColor: t.c.border,
               })}
             >
-              <Text style={{ fontSize: 28, fontWeight: '500', color: t.c.text }}>{k}</Text>
+              <Text style={{ fontSize: Math.round(btnW * 0.32), fontWeight: '500', color: t.c.text }}>{k}</Text>
             </Pressable>
           );
         })}

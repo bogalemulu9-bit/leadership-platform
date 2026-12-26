@@ -167,10 +167,11 @@ function MainTabs() {
         tabBarStyle: {
           backgroundColor: t.c.surface,
           borderTopColor: t.c.border,
-          height: Platform.OS === 'web' ? 64 : undefined,
-          paddingBottom: Platform.OS === 'web' ? 8 : undefined,
+          height: Platform.OS === 'web' ? 60 : undefined,
+          paddingBottom: Platform.OS === 'web' ? 6 : undefined,
+          paddingTop: Platform.OS === 'web' ? 6 : undefined,
         },
-        tabBarLabelStyle: { fontSize: Math.round(12 * Math.min(PixelRatio.getFontScale(), 1.3)), fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: Math.round(11 * Math.min(PixelRatio.getFontScale(), 1.3)), fontWeight: '600' },
         tabBarIcon: ({ color }) => <Icon name={tabs.find((x) => x.name === route.name)!.icon} color={color} size={24} />,
       })}
     >
