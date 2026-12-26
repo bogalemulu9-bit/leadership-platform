@@ -44,7 +44,7 @@ async function usedToday(trx: Trx, userId: string) {
  */
 export async function run(req: { user: AuthUser; ctx: Ctx }, feature: Feature, build: (trx: Trx, s: NonNullable<Awaited<ReturnType<typeof settings>>>) => Promise<Prompt>) {
   return withCtx(req.ctx, async (trx) => {
-    const s = await settings(trx, req.user.bankId);
+    const s = await settings(trx, req.user.bankId ?? '');
     if (!s || !s.features[feature]) throw new AppError('FORBIDDEN', 'The AI assistant is not switched on for this. Ask your admin.');
     if (!allowed(req.user.role, feature)) throw forbidden();
     if ((await usedToday(trx, req.user.id)) >= s.dailyLimit)
@@ -52,7 +52,7 @@ export async function run(req: { user: AuthUser; ctx: Ctx }, feature: Feature, b
     const p = await build(trx, s);
     const candidates = s.connections.filter((c) => c.isLocal || !p.localOnly);
     if (!candidates.length) throw new AppError('VALIDATION_ERROR', 'This needs an AI on your own server, and none is connected. Ask your admin.');
-    const masker = await buildMasker(trx, req.user.bankId);
+    const masker = await buildMasker(trx, req.user.bankId ?? '');
     const errors: string[] = [];
     for (const c of candidates) {
       // Names, emails and long numbers are hidden from cloud services; a local one gets the text as it is.

@@ -34,7 +34,7 @@ export function Shot({ uri, height = 460, title }: { uri: string; height?: numbe
           source={{ uri }}
           style={{ width: (height * 390) / 844, height }}
           resizeMode="cover"
-          accessibilityLabel={title ? translate('Screenshot of {0}', title) : translate('Screenshot')}
+          accessibilityLabel={title ? tx('Screenshot of {0}', title) : translate('Screenshot')}
         />
       </View>
     </View>

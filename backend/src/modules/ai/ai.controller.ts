@@ -64,7 +64,7 @@ export const letter = async (req: Request, res: Response) => {
     }),
     req.body,
   );
-  const r = await run(req, 'letters', async (trx) => ({
+  const r = await run({ user: req.user!, ctx: req.ctx! }, 'letters', async (trx) => ({
     system:
       `You draft formal letters for ${await orgPhrase(trx, req.user!.bankId!)}. Write in ${body.language === 'am' ? 'Amharic (formal Ethiopian business Amharic)' : 'clear, formal English'}. ` +
       (await styleExamples(trx, req.user!, body.language)) +
@@ -88,7 +88,7 @@ export const email = async (req: Request, res: Response) => {
     }),
     req.body,
   );
-  const r = await run(req, 'email', async () => ({
+  const r = await run({ user: req.user!, ctx: req.ctx! }, 'email', async () => ({
     system:
       `You write work emails for a leader at an Ethiopian bank. Tone: ${body.tone}. Write only the email body (greeting, text, closing line), no subject and no signature block. ` +
       'Reply in the language of the instruction. Keep every placeholder such as [PERSON 1] exactly as written. Never invent figures, names or dates.',
@@ -101,7 +101,7 @@ export const email = async (req: Request, res: Response) => {
 export const summarizeEmail = async (req: Request, res: Response) => {
   const body = parse(z.object({ messageId: uuid }), req.body);
   if (req.user!.role === 'assistant') throw forbidden();
-  const r = await run(req, 'email', async (trx) => {
+  const r = await run({ user: req.user!, ctx: req.ctx! }, 'email', async (trx) => {
     const m = await trx('mail_messages as m')
       .join('mail_accounts as a', 'a.id', 'm.account_id')
       .where({ 'm.id': body.messageId, 'a.user_id': req.user!.id })
@@ -123,7 +123,7 @@ export const summarizeEmail = async (req: Request, res: Response) => {
 /** POST /ai/briefing: A short spoken-style briefing built only from facts the app already shows on Today. */
 export const briefing = async (req: Request, res: Response) => {
   const u = req.user!;
-  const r = await run(req, 'briefing', async (trx) => {
+  const r = await run({ user: req.user!, ctx: req.ctx! }, 'briefing', async (trx) => {
     const today = new Date().toISOString().slice(0, 10);
     const tasks = await trx('tasks')
       .where('assignee_id', u.id)
@@ -185,7 +185,7 @@ export const ask = async (req: Request, res: Response) => {
   const amharic = /[\u1200-\u137F]/.test(body.question) || body.language === 'am';
   let looked: { label: string; count: number; local: boolean }[] = [];
   let skipped: string[] = [];
-  const r = await run(req, 'ask', async (trx, s) => {
+  const r = await run({ user: req.user!, ctx: req.ctx! }, 'ask', async (trx, s) => {
     const me = await trx('users').where('id', u.id).first('ai_data_off');
     const lv = levels(s.data, me?.aiDataOff ?? []);
     let calls = routeQuestion(body.question);
@@ -239,7 +239,7 @@ export const translate = async (req: Request, res: Response) => {
   );
   const to = TRANSLATE_LANGUAGES.find((l) => l.code === body.to)!;
   const from = TRANSLATE_LANGUAGES.find((l) => l.code === body.from);
-  const r = await run(req, 'translate', async () => ({
+  const r = await run({ user: req.user!, ctx: req.ctx! }, 'translate', async () => ({
     system:
       `You are a professional translator for an Ethiopian organisation. Translate the user's text ${from ? `from ${from.label} ` : ''}into ${to.label}. ` +
       'Keep the meaning, tone and formatting (paragraphs, lists). Keep placeholders such as [PERSON 1], numbers, dates and names exactly as written. ' +

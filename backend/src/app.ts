@@ -72,6 +72,9 @@ export function createApp() {
           'script-src': process.env.WEB_DIR ? ["'self'", "'unsafe-inline'"] : ["'self'"],
         },
       },
+      // Allow images and other assets to be loaded by the frontend even when it runs on a different
+      // origin (e.g. Expo dev server on :8081 while API runs on :4000).
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
     }),
   );
   const origins = config.CORS_ORIGINS.split(',')

@@ -95,7 +95,12 @@ export function Screen({
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {ScreenTop ? <ScreenTop /> : null}
         {scroll ? (
-          <ScrollView contentContainerStyle={[inner, { paddingBottom: 32 }]} keyboardShouldPersistTaps="handled" refreshControl={refreshControl}>
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={[inner, { paddingBottom: 32 }]}
+            keyboardShouldPersistTaps="handled"
+            refreshControl={refreshControl}
+          >
             {children}
           </ScrollView>
         ) : (
@@ -704,7 +709,18 @@ export function Sheet({ visible, onClose, title, children }: { visible: boolean;
 
   if (Platform.OS === 'web') {
     if (!visible) return null;
-    const portalEl = typeof document !== 'undefined' ? document.getElementById('sheet-portal') : null;
+    // Expo dev server doesn't inject the static HTML template, so the portal target may be missing.
+    // Create it on the fly if needed so the sheet always escapes the React component tree.
+    const portalEl = (() => {
+      if (typeof document === 'undefined') return null;
+      let el = document.getElementById('sheet-portal');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'sheet-portal';
+        document.body.appendChild(el);
+      }
+      return el;
+    })();
     const overlay = (
       <SheetZIndexCtx.Provider value={myZ}>
         <View

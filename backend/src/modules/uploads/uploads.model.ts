@@ -278,7 +278,7 @@ export const runImport = (ctx: Ctx, req: Request, id: string, u: ScopeUser) =>
         for (const [kpiKey, v] of Object.entries(perKpi)) {
           const kpiId = byKey.get(kpiKey);
           if (!kpiId) continue;
-          kpiInserts.push({ bank_id: u.bankId, upload_id: id, org_unit_id: r.unitId, kpi_id: kpiId, period_date: up.periodDate, plan: v.plan ?? null, actual: v.actual ?? null });
+          kpiInserts.push({ bank_id: u.bankId!, upload_id: id, org_unit_id: r.unitId, kpi_id: kpiId, period_date: up.periodDate, plan: v.plan ?? null, actual: v.actual ?? null });
           imported++;
         }
       }

@@ -10,7 +10,7 @@ export async function up(knex: Knex) {
     UPDATE refresh_tokens rt SET bank_id = (SELECT bank_id FROM users WHERE id = rt.user_id);
     CREATE INDEX IF NOT EXISTS refresh_tokens_bank ON refresh_tokens (bank_id);
     ALTER TABLE refresh_tokens ENABLE ROW LEVEL SECURITY;
-    FORCE ROW LEVEL SECURITY ON refresh_tokens;
+    ALTER TABLE refresh_tokens FORCE ROW LEVEL SECURITY;
     DROP POLICY IF EXISTS tenant_isolation ON refresh_tokens;
     CREATE POLICY tenant_isolation ON refresh_tokens
       USING (
@@ -25,7 +25,7 @@ export async function down(knex: Knex) {
   await knex.raw(`
     DROP POLICY IF EXISTS tenant_isolation ON refresh_tokens;
     ALTER TABLE refresh_tokens DISABLE ROW LEVEL SECURITY;
-    NO FORCE ROW LEVEL SECURITY ON refresh_tokens;
+    ALTER TABLE refresh_tokens NO FORCE ROW LEVEL SECURITY;
     DROP INDEX IF EXISTS refresh_tokens_bank;
     ALTER TABLE refresh_tokens DROP COLUMN IF EXISTS bank_id;
   `);

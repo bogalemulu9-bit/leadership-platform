@@ -178,7 +178,7 @@ export const updateOrgUser = async (req: Request, res: Response) => {
   const { ctx, user } = await inOrg(req);
   const userId = parse(uuid, req.params.userId);
   const body = parse(platformUserSchema, req.body);
-  await admin.updateUsers(ctx, req, userId, body);
+  await admin.updateUsers(ctx, user, req, userId, body);
   res.json({ data: await admin.getUser(ctx, user, userId) });
 };
 

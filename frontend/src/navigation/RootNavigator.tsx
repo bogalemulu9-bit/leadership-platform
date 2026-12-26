@@ -194,12 +194,15 @@ export function RootNavigator() {
     headerTintColor: t.c.onPrimary,
     headerTitleStyle: { fontWeight: '700' as const },
     headerBackTitle: translate('Back'),
+    contentStyle: { backgroundColor: t.c.bg },
     headerTitle: ({ children, tintColor }: { children: string; tintColor?: string }) => (
       <Text numberOfLines={1} style={{ color: tintColor ?? t.c.onPrimary, fontWeight: '700', fontSize: 17 }}>
         {translate(children)}
       </Text>
     ),
   };
+  // On web, 'modal' adds an unwanted top offset that shows the previous screen behind the form.
+  const modal = { presentation: (Platform.OS === 'web' ? 'card' : 'modal') as const };
 
   // Push: register this phone once signed in; a tapped alert opens its screen (waits until the app is ready).
   const pending = React.useRef<string | null>(null);
@@ -255,10 +258,10 @@ export function RootNavigator() {
             <Stack.Screen
               name="UserForm"
               component={UserForm}
-              options={({ route }: any) => ({ title: route.params?.user ? 'Edit user' : 'Add user', presentation: 'modal' })}
+              options={({ route }: any) => ({ title: route.params?.user ? 'Edit user' : 'Add user', ...modal })}
             />
             <Stack.Screen name="UserDetail" component={UserDetail} options={{ title: 'User' }} />
-            <Stack.Screen name="BankForm" component={BankForm} options={{ title: 'Add organisation', presentation: 'modal' }} />
+            <Stack.Screen name="BankForm" component={BankForm} options={{ title: 'Add organisation', ...modal }} />
             <Stack.Screen name="BankDetail" component={BankDetail} options={{ title: 'Organisation' }} />
             <Stack.Screen name="OrgPositions" component={PositionsScreen} options={{ title: 'Positions' }} />
             <Stack.Screen name="OrgUsers" component={OrgUsersScreen} options={{ title: 'People' }} />
@@ -267,14 +270,14 @@ export function RootNavigator() {
               component={TaskForm}
               options={({ route }: any) => ({
                 title: route.params?.task ? 'Edit task' : route.params?.assign ? 'Assign a task' : 'New task',
-                presentation: 'modal',
+                ...modal,
               })}
             />
             <Stack.Screen name="TaskDetail" component={TaskDetail} options={{ title: 'Task' }} />
             <Stack.Screen
               name="AppointmentForm"
               component={AppointmentForm}
-              options={({ route }: any) => ({ title: route.params?.appointment ? 'Edit appointment' : 'New appointment', presentation: 'modal' })}
+              options={({ route }: any) => ({ title: route.params?.appointment ? 'Edit appointment' : 'New appointment', ...modal })}
             />
             <Stack.Screen name="AppointmentDetail" component={AppointmentDetail} options={{ title: 'Appointment' }} />
             <Stack.Screen name="Notes" component={NotesScreen} />
@@ -283,17 +286,17 @@ export function RootNavigator() {
             <Stack.Screen
               name="DirectiveForm"
               component={DirectiveForm}
-              options={({ route }: any) => ({ title: route.params?.directive ? 'Edit directive' : 'New directive', presentation: 'modal' })}
+              options={({ route }: any) => ({ title: route.params?.directive ? 'Edit directive' : 'New directive', ...modal })}
             />
             <Stack.Screen name="DirectiveDetail" component={DirectiveDetail} options={{ title: 'Directive' }} />
             <Stack.Screen name="Reports" component={ReportsScreen} options={{ title: 'Reporting calendar' }} />
-            <Stack.Screen name="ReportForm" component={ReportForm} options={{ title: 'New report', presentation: 'modal' }} />
+            <Stack.Screen name="ReportForm" component={ReportForm} options={{ title: 'New report', ...modal }} />
             <Stack.Screen name="Contacts" component={ContactsScreen} options={{ title: 'Contacts' }} />
             <Stack.Screen name="Letters" component={LettersScreen} options={{ title: 'Letters' }} />
             <Stack.Screen
               name="LetterForm"
               component={LetterForm}
-              options={({ route }: any) => ({ title: route.params?.letter ? 'Edit letter' : 'New letter', presentation: 'modal' })}
+              options={({ route }: any) => ({ title: route.params?.letter ? 'Edit letter' : 'New letter', ...modal })}
             />
             <Stack.Screen name="LetterDetail" component={LetterDetail} options={{ title: 'Letter' }} />
             <Stack.Screen name="LetterSettings" component={LetterSettings} options={{ title: 'Letter settings' }} />
@@ -304,73 +307,73 @@ export function RootNavigator() {
             <Stack.Screen
               name="WatchlistForm"
               component={WatchlistForm}
-              options={({ route }: any) => ({ title: route.params?.item ? 'Overdue loan' : 'Add overdue loan', presentation: 'modal' })}
+              options={({ route }: any) => ({ title: route.params?.item ? 'Overdue loan' : 'Add overdue loan', ...modal })}
             />
             <Stack.Screen name="Visits" component={VisitsScreen} options={{ title: 'Branch visits' }} />
-            <Stack.Screen name="VisitForm" component={VisitForm} options={{ title: 'Plan a visit', presentation: 'modal' }} />
+            <Stack.Screen name="VisitForm" component={VisitForm} options={{ title: 'Plan a visit', ...modal }} />
             <Stack.Screen name="VisitDetail" component={VisitDetail} options={{ title: 'Visit' }} />
             <Stack.Screen name="Findings" component={FindingsScreen} options={{ title: 'Audit findings' }} />
             <Stack.Screen
               name="FindingForm"
               component={FindingForm}
-              options={({ route }: any) => ({ title: route.params?.finding ? 'Edit finding' : 'New finding', presentation: 'modal' })}
+              options={({ route }: any) => ({ title: route.params?.finding ? 'Edit finding' : 'New finding', ...modal })}
             />
             <Stack.Screen name="FindingDetail" component={FindingDetail} options={{ title: 'Finding' }} />
             <Stack.Screen name="Customers" component={CustomersScreen} options={{ title: 'Key customers' }} />
             <Stack.Screen
               name="CustomerForm"
               component={CustomerForm}
-              options={({ route }: any) => ({ title: route.params?.customer ? 'Key customer' : 'New key customer', presentation: 'modal' })}
+              options={({ route }: any) => ({ title: route.params?.customer ? 'Key customer' : 'New key customer', ...modal })}
             />
             <Stack.Screen name="Staff" component={StaffScreen} options={{ title: 'Staff (private)' }} />
             <Stack.Screen name="StaffPerson" component={StaffPerson} options={{ title: 'Staff' }} />
             <Stack.Screen
               name="StaffRecordForm"
               component={StaffRecordForm}
-              options={({ route }: any) => ({ title: route.params?.record ? 'Record' : 'New record', presentation: 'modal' })}
+              options={({ route }: any) => ({ title: route.params?.record ? 'Record' : 'New record', ...modal })}
             />
             <Stack.Screen name="BranchSettings" component={BranchSettings} options={{ title: 'Branch data' }} />
             <Stack.Screen name="Assets" component={AssetsScreen} options={{ title: 'Assets' }} />
-            <Stack.Screen name="AssetForm" component={AssetForm} options={{ title: 'Asset', presentation: 'modal' }} />
+            <Stack.Screen name="AssetForm" component={AssetForm} options={{ title: 'Asset', ...modal }} />
             <Stack.Screen name="AssetDetail" component={AssetDetail} options={{ title: 'Asset' }} />
             <Stack.Screen name="Guide" component={GuideScreen} options={{ title: 'User guide' }} />
             <Stack.Screen name="GuidePage" component={GuidePageScreen} options={{ title: 'User guide' }} />
             <Stack.Screen name="GuideSetup" component={GuideSetup} options={{ title: 'User guide' }} />
             <Stack.Screen name="Knowledge" component={KnowledgeScreen} options={{ title: 'Knowledge base' }} />
-            <Stack.Screen name="ArticleForm" component={ArticleForm} options={{ title: 'Article', presentation: 'modal' }} />
+            <Stack.Screen name="ArticleForm" component={ArticleForm} options={{ title: 'Article', ...modal }} />
             <Stack.Screen name="ArticleDetail" component={ArticleDetail} options={{ title: 'Article' }} />
             <Stack.Screen name="KnowledgeSetup" component={KnowledgeSetup} options={{ title: 'Knowledge base' }} />
             <Stack.Screen name="Complaints" component={ComplaintsScreen} options={{ title: 'Complaints and incidents' }} />
             <Stack.Screen
               name="ComplaintForm"
               component={ComplaintForm}
-              options={({ route }: any) => ({ title: route.params?.kind === 'incident' ? 'New incident' : 'New complaint', presentation: 'modal' })}
+              options={({ route }: any) => ({ title: route.params?.kind === 'incident' ? 'New incident' : 'New complaint', ...modal })}
             />
             <Stack.Screen name="ComplaintDetail" component={ComplaintDetail} options={{ title: 'Case' }} />
             <Stack.Screen name="ComplaintReport" component={ComplaintReport} options={{ title: 'Complaints report' }} />
             <Stack.Screen name="ComplaintSetup" component={ComplaintSetup} options={{ title: 'Complaints and incidents' }} />
             <Stack.Screen name="Documents" component={DocumentsScreen} options={{ title: 'Document library' }} />
-            <Stack.Screen name="DocumentForm" component={DocumentForm} options={{ title: 'Document', presentation: 'modal' }} />
+            <Stack.Screen name="DocumentForm" component={DocumentForm} options={{ title: 'Document', ...modal }} />
             <Stack.Screen name="DocumentDetail" component={DocumentDetail} options={{ title: 'Document' }} />
             <Stack.Screen name="DocumentSetup" component={DocumentSetup} options={{ title: 'Document library' }} />
             <Stack.Screen name="ModuleTexts" component={ModuleTexts} options={{ title: 'Module names' }} />
             <Stack.Screen name="AssetSetup" component={AssetSetup} options={{ title: 'Assets' }} />
             <Stack.Screen name="Budget" component={BudgetScreen} options={{ title: 'Budget' }} />
             <Stack.Screen name="Expenses" component={ExpensesScreen} options={{ title: 'Expenses' }} />
-            <Stack.Screen name="ExpenseForm" component={ExpenseForm} options={{ title: 'New expense', presentation: 'modal' }} />
+            <Stack.Screen name="ExpenseForm" component={ExpenseForm} options={{ title: 'New expense', ...modal }} />
             <Stack.Screen name="BudgetSetup" component={BudgetSetup} options={{ title: 'Budget and expenses' }} />
             <Stack.Screen name="Approvals" component={ApprovalsScreen} options={{ title: 'Approvals' }} />
-            <Stack.Screen name="ApprovalForm" component={ApprovalForm} options={{ title: 'New request', presentation: 'modal' }} />
+            <Stack.Screen name="ApprovalForm" component={ApprovalForm} options={{ title: 'New request', ...modal }} />
             <Stack.Screen name="ApprovalDetail" component={ApprovalDetail} options={{ title: 'Request' }} />
             <Stack.Screen name="ApprovalSetup" component={ApprovalSetup} options={{ title: 'Approval types' }} />
             <Stack.Screen name="Projects" component={ProjectsScreen} options={{ title: 'Projects' }} />
-            <Stack.Screen name="ProjectForm" component={ProjectForm} options={{ title: 'New project', presentation: 'modal' }} />
+            <Stack.Screen name="ProjectForm" component={ProjectForm} options={{ title: 'New project', ...modal }} />
             <Stack.Screen name="ProjectDetail" component={ProjectDetail} options={{ title: 'Project' }} />
             <Stack.Screen name="PerformanceHome" component={PerformanceHome} options={{ title: 'Performance' }} />
             <Stack.Screen name="Scorecard" component={ScorecardScreen} options={{ title: 'Scorecard' }} />
             <Stack.Screen name="PerformanceSetup" component={PerformanceSetup} options={{ title: 'KPIs and evaluation' }} />
             <Stack.Screen name="PeopleHome" component={PeopleHome} options={{ title: 'Leave and attendance' }} />
-            <Stack.Screen name="LeaveForm" component={LeaveForm} options={{ title: 'Ask for leave', presentation: 'modal' }} />
+            <Stack.Screen name="LeaveForm" component={LeaveForm} options={{ title: 'Ask for leave', ...modal }} />
             <Stack.Screen name="LeaveInbox" component={LeaveInbox} options={{ title: 'Leave to approve' }} />
             <Stack.Screen name="TeamDay" component={TeamDay} options={{ title: 'Attendance' }} />
             <Stack.Screen name="Timesheet" component={Timesheet} options={{ title: 'Monthly timesheet' }} />
@@ -382,23 +385,23 @@ export function RootNavigator() {
             <Stack.Screen name="MyAiData" component={MyAiDataScreen} options={{ title: 'What the AI may read' }} />
             <Stack.Screen name="Translate" component={TranslateScreen} options={{ title: 'Translate' }} />
             <Stack.Screen name="Visitors" component={VisitorsScreen} options={{ title: 'Visitors' }} />
-            <Stack.Screen name="VisitorForm" component={VisitorForm} options={{ title: 'New visitor', presentation: 'modal' }} />
-            <Stack.Screen name="BookVisitor" component={BookVisitor} options={{ title: 'Book an appointment', presentation: 'modal' }} />
+            <Stack.Screen name="VisitorForm" component={VisitorForm} options={{ title: 'New visitor', ...modal }} />
+            <Stack.Screen name="BookVisitor" component={BookVisitor} options={{ title: 'Book an appointment', ...modal }} />
             <Stack.Screen name="VisitorReport" component={VisitorReport} options={{ title: 'People served' }} />
             <Stack.Screen name="VisitorSettings" component={VisitorSettings} options={{ title: 'Visitors and reception' }} />
             <Stack.Screen name="Chat" component={ChatScreen} options={{ title: 'Group' }} />
-            <Stack.Screen name="Broadcast" component={BroadcastScreen} options={{ title: 'Broadcast', presentation: 'modal' }} />
+            <Stack.Screen name="Broadcast" component={BroadcastScreen} options={{ title: 'Broadcast', ...modal }} />
             <Stack.Screen name="Broadcasts" component={BroadcastsScreen} options={{ title: 'Sent broadcasts' }} />
             <Stack.Screen name="BroadcastDetail" component={BroadcastDetail} options={{ title: 'Broadcast' }} />
             <Stack.Screen name="Vips" component={VipsScreen} options={{ title: 'VIP list' }} />
             <Stack.Screen
               name="VipForm"
               component={VipForm}
-              options={({ route }: any) => ({ title: route.params?.vip ? 'VIP' : 'Add VIP', presentation: 'modal' })}
+              options={({ route }: any) => ({ title: route.params?.vip ? 'VIP' : 'Add VIP', ...modal })}
             />
             <Stack.Screen name="Mail" component={MailScreen} options={{ title: 'Email' }} />
             <Stack.Screen name="MailRead" component={MailRead} options={{ title: 'Email' }} />
-            <Stack.Screen name="MailCompose" component={MailCompose} options={{ title: 'Write email', presentation: 'modal' }} />
+            <Stack.Screen name="MailCompose" component={MailCompose} options={{ title: 'Write email', ...modal }} />
             <Stack.Screen name="MailSetup" component={MailSetup} options={{ title: 'Mailbox' }} />
             <Stack.Screen name="Connections" component={ConnectionsScreen} options={{ title: 'Connections' }} />
             <Stack.Screen name="GoLive" component={GoLiveScreen} options={{ title: 'Go-live checklist' }} />
@@ -409,7 +412,7 @@ export function RootNavigator() {
             <Stack.Screen
               name="ContactForm"
               component={ContactForm}
-              options={({ route }: any) => ({ title: route.params?.contact ? 'Edit contact' : 'New contact', presentation: 'modal' })}
+              options={({ route }: any) => ({ title: route.params?.contact ? 'Edit contact' : 'New contact', ...modal })}
             />
           </>
         )}

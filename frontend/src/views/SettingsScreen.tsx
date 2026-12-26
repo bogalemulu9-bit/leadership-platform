@@ -317,7 +317,9 @@ export function SettingsScreen({ navigation }: any) {
         </Section>
       ) : null}
 
-      <Button title="Sign out" variant="secondary" icon="log-out-outline" onPress={() => setConfirmOut(true)} />
+      <View style={{ marginTop: 8 }}>
+        <Button title="Sign out" variant="secondary" icon="log-out-outline" onPress={() => setConfirmOut(true)} />
+      </View>
       <Txt v="small" center>
         Bank Leadership Platform · version 3.2
       </Txt>

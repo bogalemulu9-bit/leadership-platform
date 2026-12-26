@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { useAuth } from '../../controllers/AuthContext';
 import { useTheme } from '../../theme/theme';
 import { Banner, Button, Field, Icon, Screen, Section, Txt, formErrors, useFormState, type IconName } from '../../components/index';
@@ -60,7 +60,7 @@ export function LoginScreen() {
   return (
     <Screen>
       {/* Header */}
-      <View style={{ alignItems: 'center', gap: 12, paddingTop: 36, paddingBottom: 8 }}>
+      <View style={{ alignItems: 'center', gap: 12, paddingTop: Platform.OS === 'web' ? 48 : 36, paddingBottom: 8 }}>
         <View style={{ width: 64, height: 64, borderRadius: 18, backgroundColor: t.c.primary, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="business" size={32} color={t.c.onPrimary} />
         </View>
